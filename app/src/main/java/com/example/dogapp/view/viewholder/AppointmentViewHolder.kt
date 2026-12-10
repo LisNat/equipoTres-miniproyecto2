@@ -18,7 +18,7 @@ class AppointmentViewHolder(
     fun setItemCita(appointment: Appointment) {
         binding.tvNombreMascota.text = appointment.petName
         binding.tvSintoma.text = appointment.symptom
-        binding.tvTurno.text = "#${appointment.id}"
+        binding.tvTurno.text = "#${appointment.turn}"
         binding.ivMascota.load(appointment.imageUrl) {
             placeholder(R.drawable.ic_dog_placeholder)
             error(R.drawable.ic_dog_placeholder)
