@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Fondo azul oscuro y sin toolbar (HU 0.1 criterio 1) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/navy"
+        tools:context=".view.fragment.SplashFragment">
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</layout>
