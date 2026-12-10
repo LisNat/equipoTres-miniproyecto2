@@ -57,12 +57,14 @@ class HomeAppointmentFragment : Fragment() {
 
     // Observa los LiveData del ViewModel (HU-02 c5, c6)
     private fun observadorViewModel() {
-        // Observar la lista de citas desde la base de datos Room (HU-02 c6)
-        appointmentViewModel.listAppointment.observe(viewLifecycleOwner) { listaCitas ->
+        // Lista de citas desde Firestore (HU 2.0 c6)
+        appointmentViewModel.listFirestore.observe(viewLifecycleOwner) { listaCitas ->
             val mutableList = listaCitas.toMutableList()
             binding.rvCitas.layoutManager = LinearLayoutManager(context)
             binding.rvCitas.adapter = AppointmentAdapter(mutableList, findNavController())
         }
+        // Pide la lista a Firestore cada vez que Home se muestra
+        appointmentViewModel.getListAppointmentFirestore()
 
         // Observar el estado del progreso
         appointmentViewModel.progresState.observe(viewLifecycleOwner) { isLoading ->

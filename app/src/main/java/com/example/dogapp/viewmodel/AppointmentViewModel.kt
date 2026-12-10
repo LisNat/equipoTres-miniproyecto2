@@ -24,6 +24,32 @@ class AppointmentViewModel @Inject constructor(
 
     val listAppointment: LiveData<List<Appointment>> = appointmentRepository.getListAppointment()
 
+    // Lista de citas leída desde Firestore (HU 2.0 c6)
+    private val _listFirestore = MutableLiveData<List<Appointment>>()
+    val listFirestore: LiveData<List<Appointment>> = _listFirestore
+
+    fun getListAppointmentFirestore() {
+        viewModelScope.launch {
+            _progresState.value = true
+            try {
+                appointmentRepository.getListAppointmentFirestore(
+                    onResult = { lista ->
+                        _listFirestore.value = lista
+                        _progresState.value = false
+                    },
+                    onError = { error ->
+                        error.printStackTrace()
+                        _progresState.value = false
+                    }
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _progresState.value = false
+            }
+        }
+    }
+
     fun saveAppointment(appointment: Appointment, onSaved: (Result<Boolean>) -> Unit) {
         viewModelScope.launch {
             _progresState.value = true
