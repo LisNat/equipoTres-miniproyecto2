@@ -1,5 +1,8 @@
 package com.example.dogapp.view.fragment
 
+import androidx.fragment.app.viewModels
+import dagger.hilt.android.AndroidEntryPoint
+
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -17,11 +20,12 @@ import com.example.dogapp.viewmodel.AppointmentViewModel
 import com.example.dogapp.viewmodel.DogViewModel
 import java.util.Locale
 
+@AndroidEntryPoint
 class AddAppointmentFragment : Fragment() {
 
     private lateinit var binding: FragmentAddAppointmentBinding
     private lateinit var dogViewModel: DogViewModel
-    private lateinit var appointmentViewModel: AppointmentViewModel
+    private val appointmentViewModel: AppointmentViewModel by viewModels()
     private var isSavingAppointment = false
 
     override fun onCreateView(
@@ -36,7 +40,6 @@ class AddAppointmentFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         dogViewModel = ViewModelProvider(this)[DogViewModel::class.java]
-        appointmentViewModel = ViewModelProvider(this)[AppointmentViewModel::class.java]
 
         binding.btnBack.setOnClickListener {
             findNavController().navigateUp()

@@ -1,6 +1,7 @@
 package com.example.dogapp.model
 
 import androidx.room.Entity
+import androidx.room.Ignore
 import androidx.room.PrimaryKey
 import java.io.Serializable
 
@@ -14,4 +15,10 @@ data class Appointment(
     val phone: String = "",
     val symptom: String = "",
     val imageUrl: String? = null
-) : Serializable
+) : Serializable {
+
+    // Turno que se guarda en Firestore (HU 2.0 c3). Va fuera del constructor y con @Ignore:
+    // Room no crea una columna nueva, así no hace falta migrar la base de datos.
+    @Ignore
+    var turn: Long = 0
+}

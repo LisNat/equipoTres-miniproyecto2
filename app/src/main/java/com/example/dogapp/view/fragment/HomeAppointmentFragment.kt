@@ -1,5 +1,7 @@
 package com.example.dogapp.view.fragment
 
+import dagger.hilt.android.AndroidEntryPoint
+
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -15,6 +17,7 @@ import com.example.dogapp.model.Appointment
 import com.example.dogapp.view.adapter.AppointmentAdapter
 import com.example.dogapp.viewmodel.AppointmentViewModel
 
+@AndroidEntryPoint
 class HomeAppointmentFragment : Fragment() {
 
     private lateinit var binding: FragmentHomeAppointmentBinding
@@ -54,12 +57,14 @@ class HomeAppointmentFragment : Fragment() {
 
     // Observa los LiveData del ViewModel (HU-02 c5, c6)
     private fun observadorViewModel() {
-        // Observar la lista de citas desde la base de datos Room (HU-02 c6)
-        appointmentViewModel.listAppointment.observe(viewLifecycleOwner) { listaCitas ->
+        // Lista de citas desde Firestore (HU 2.0 c6)
+        appointmentViewModel.listFirestore.observe(viewLifecycleOwner) { listaCitas ->
             val mutableList = listaCitas.toMutableList()
             binding.rvCitas.layoutManager = LinearLayoutManager(context)
             binding.rvCitas.adapter = AppointmentAdapter(mutableList, findNavController())
         }
+        // Pide la lista a Firestore cada vez que Home se muestra
+        appointmentViewModel.getListAppointmentFirestore()
 
         // Observar el estado del progreso
         appointmentViewModel.progresState.observe(viewLifecycleOwner) { isLoading ->
