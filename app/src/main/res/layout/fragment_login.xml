@@ -6,56 +6,153 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@color/dark_gray"
+        android:background="@color/gris_oscuro"
         tools:context=".view.fragment.LoginFragment">
 
-        <!-- Cabeza del perro: grande, arriba a la derecha y pegada al borde (HU 1.0 criterio 2) -->
-
-        <!-- Título "DogApp": grande, blanco, bold y centrado debajo de la imagen (HU 1.0 criterio 3) -->
-
-        <!-- Huella animada, abajo al centro (HU 1.0 criterio 4) -->
-
-        <ImageView
-            android:id="@+id/imgDogHead"
-            android:layout_width="390dp"
+        <!-- Guía vertical para que la imagen del perro sea proporcional en distintas pantallas (HU 1.0 C2) -->
+        <androidx.constraintlayout.widget.Guideline
+            android:id="@+id/glPerro"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="92dp"
-            android:layout_marginEnd="-80dp"
+            android:orientation="vertical"
+            app:layout_constraintGuide_percent="0.50" />
+
+        <!-- Cabeza del perro arriba a la derecha (HU 1.0 C2) -->
+        <ImageView
+            android:id="@+id/ivPerro"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
             android:adjustViewBounds="true"
             android:contentDescription="@null"
             android:scaleType="fitEnd"
             android:src="@drawable/dog_head"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@id/glPerro"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <!-- Título DogApp centrado debajo de la imagen (HU 1.0 C3) -->
         <TextView
-            android:id="@+id/tvTitle"
+            android:id="@+id/tvTitulo"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="-16dp"
+            android:layout_marginTop="8dp"
             android:fontFamily="@font/fredoka"
             android:text="@string/dogApp"
             android:textColor="@color/white"
-            android:textSize="72sp"
+            android:textSize="48sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/imgDogHead" />
+            app:layout_constraintTop_toBottomOf="@id/ivPerro" />
 
-        <com.airbnb.lottie.LottieAnimationView
-            android:id="@+id/animationFingerprint"
-            android:layout_width="180dp"
-            android:layout_height="180dp"
-            android:layout_marginBottom="76dp"
+        <!-- Campo Email con máximo 40 caracteres (HU 1.0 C4) -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilEmail"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="28dp"
+            android:layout_marginEnd="24dp"
+            android:textColorHint="@color/white"
+            app:boxStrokeColor="@color/selector_borde_campo"
+            app:boxStrokeWidth="1dp"
+            app:boxStrokeWidthFocused="2dp"
+            app:hintEnabled="true"
+            app:hintTextColor="@color/white"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvTitulo">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint_email"
+                android:inputType="textEmailAddress"
+                android:maxLength="40"
+                android:singleLine="true"
+                android:textColor="@color/white" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Campo Password solo numérico, máximo 6 dígitos (HU 1.0 C5, C6) -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilPassword"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="24dp"
+            android:layout_marginTop="20dp"
+            android:layout_marginEnd="24dp"
+            android:textColorHint="@color/white"
+            app:boxStrokeColor="@color/selector_borde_campo"
+            app:boxStrokeWidth="1dp"
+            app:boxStrokeWidthFocused="2dp"
+            app:hintEnabled="true"
+            app:hintTextColor="@color/white"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tilEmail">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etPassword"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint_password"
+                android:inputType="numberPassword"
+                android:maxLength="6"
+                android:singleLine="true"
+                android:textColor="@color/white" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Botón Login naranja con bordes redondeados (HU 1.0 C8, C9) -->
+        <Button
+            android:id="@+id/btnLogin"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="32dp"
+            android:layout_marginTop="32dp"
+            android:layout_marginEnd="32dp"
+            android:backgroundTint="@color/selector_fondo_login"
+            android:enabled="false"
+            android:paddingVertical="12dp"
+            android:text="@string/btn_login"
+            android:textAllCaps="false"
+            android:textColor="@color/selector_texto_login"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tilPassword" />
+
+        <!-- Texto clickable Regístrate en la parte inferior (HU 1.0 C12, C13) -->
+        <TextView
+            android:id="@+id/tvRegistrate"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
             android:clickable="true"
+            android:enabled="false"
             android:focusable="true"
+            android:padding="8dp"
+            android:text="@string/btn_registrate"
+            android:textColor="@color/selector_texto_registrate"
+            android:textSize="16sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/btnLogin" />
+
+        <!-- Indicador de carga durante autenticación con Firebase -->
+        <ProgressBar
+            android:id="@+id/pbLogin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.536"
             app:layout_constraintStart_toStartOf="parent"
-            app:lottie_autoPlay="true"
-            app:lottie_loop="true"
-            app:lottie_rawRes="@raw/fingerprint" />
+            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>
