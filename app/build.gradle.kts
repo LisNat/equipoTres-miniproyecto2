@@ -65,8 +65,7 @@ dependencies {
     implementation(libs.navigation.fragment)
     implementation(libs.navigation.ui)
 
-    // Biometric
-    implementation(libs.biometric)
+    // Lottie y Coil
     implementation(libs.lottie)
     implementation(libs.coil)
 
