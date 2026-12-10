@@ -7,4 +7,9 @@
     <color name="purple">#7E57C2</color>
     <color name="navy">#1E2A38</color>
     <color name="ic_launcher_background">#2F3437</color>
+    <color name="gris_oscuro">#2F3437</color>
+    <color name="naranja">#FF5722</color>
+    <color name="naranja_deshabilitado">#66FF5722</color>
+    <color name="gris_borde">#757575</color>
+    <color name="gris_claro">#B0B0B0</color>
 </resources>
