@@ -1,5 +1,7 @@
 package com.example.dogapp.view.fragment
 
+import dagger.hilt.android.AndroidEntryPoint
+
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -15,6 +17,7 @@ import com.example.dogapp.model.Appointment
 import com.example.dogapp.view.adapter.AppointmentAdapter
 import com.example.dogapp.viewmodel.AppointmentViewModel
 
+@AndroidEntryPoint
 class HomeAppointmentFragment : Fragment() {
 
     private lateinit var binding: FragmentHomeAppointmentBinding

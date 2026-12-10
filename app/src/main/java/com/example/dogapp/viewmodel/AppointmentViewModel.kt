@@ -1,20 +1,22 @@
 package com.example.dogapp.viewmodel
 
-import android.app.Application
-import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.dogapp.model.Appointment
 import com.example.dogapp.repository.AppointmentRepository
 import com.example.dogapp.repository.DogRepository
 import kotlinx.coroutines.CancellationException
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import java.util.Locale
+import javax.inject.Inject
 
-class AppointmentViewModel(application: Application) : AndroidViewModel(application) {
-    val context = getApplication<Application>()
-    private val appointmentRepository = AppointmentRepository(context)
+@HiltViewModel
+class AppointmentViewModel @Inject constructor(
+    private val appointmentRepository: AppointmentRepository
+) : ViewModel() {
     private val dogRepository = DogRepository()
 
     private val _progresState = MutableLiveData(false)
