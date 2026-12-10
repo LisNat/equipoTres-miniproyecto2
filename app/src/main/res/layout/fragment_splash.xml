@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Fondo azul oscuro y sin toolbar (HU 0.1 criterio 1) -->
@@ -8,6 +9,21 @@
         android:layout_height="match_parent"
         android:background="@color/navy"
         tools:context=".view.fragment.SplashFragment">
+
+        <!-- Animación Lottie en el centro de la ventana (HU 0.1 criterio 2) -->
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/animationSplashDog"
+            android:layout_width="320dp"
+            android:layout_height="180dp"
+            android:contentDescription="@string/pet_image"
+            android:scaleType="fitCenter"
+            app:lottie_autoPlay="true"
+            app:lottie_loop="true"
+            app:lottie_rawRes="@raw/cute_doggie"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
