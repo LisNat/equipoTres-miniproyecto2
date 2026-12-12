@@ -1,62 +1,62 @@
 package com.example.dogapp.repository
 
-import android.content.Context
-import androidx.lifecycle.LiveData
-import com.example.dogapp.data.AppointmentDB
-import com.example.dogapp.data.AppointmentDao
 import com.example.dogapp.model.Appointment
 import com.google.firebase.firestore.FirebaseFirestore
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.google.firebase.firestore.Source
+import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
-// Hilt entrega el context y FirebaseFirestore (AppModule), igual que InventoryRepository en la clase 11.
-class AppointmentRepository @Inject constructor(
-    @ApplicationContext context: Context,
-    private val firestore: FirebaseFirestore
-) {
-    private var appointmentDao: AppointmentDao = AppointmentDB.getDatabase(context).appointmentDao()
+class AppointmentRepository @Inject constructor(private val firestore: FirebaseFirestore) {
+    private val appointments = firestore.collection("appointments")
+    private val turnCounter = appointments.document("_turnCounter")
 
     suspend fun saveAppointment(appointment: Appointment) {
-        withContext(Dispatchers.IO) {
-            appointmentDao.saveAppointment(appointment)
+        val document = appointments.document()
+        val lastExistingTurn = if (turnCounter.get(Source.SERVER).await().exists()) {
+            0L
+        } else {
+            getListAppointmentFirestore(Source.SERVER).maxOfOrNull { it.turn } ?: 0L
         }
+
+        // La cita y su turno se confirman juntos, incluso con varios administradores.
+        firestore.runTransaction { transaction ->
+            val lastAssignedTurn = transaction.get(turnCounter).getLong("lastTurn") ?: 0L
+            val turn = maxOf(lastAssignedTurn, lastExistingTurn) + 1
+
+            transaction.set(turnCounter, mapOf("lastTurn" to turn))
+            transaction.set(document, appointment.copy(turn = turn))
+            Unit
+        }.await()
     }
 
-    fun getListAppointment(): LiveData<List<Appointment>> {
-        return appointmentDao.getListAppointment()
-    }
+    suspend fun getListAppointmentFirestore(source: Source = Source.DEFAULT): List<Appointment> {
+        return appointments.get(source).await().documents.mapNotNull { document ->
+            if (document.id == turnCounter.id) return@mapNotNull null
 
-    fun getAppointmentById(id: Int): LiveData<Appointment?> {
-        return appointmentDao.getAppointmentById(id)
+            document.toObject(Appointment::class.java)?.let { appointment ->
+                val turn = if (appointment.turn > 0) {
+                    appointment.turn
+                } else {
+                    (document.get("id") as? Number)?.toLong() ?: document.id.toLongOrNull() ?: 0L
+                }
+                appointment.copy(turn = turn, documentId = document.id)
+            }
+        }.sortedBy { it.turn }
     }
 
     suspend fun deleteAppointment(appointment: Appointment) {
-        withContext(Dispatchers.IO) {
-            appointmentDao.deleteAppointment(appointment)
-        }
+        appointments.document(appointment.documentId).delete().await()
     }
 
     suspend fun updateAppointment(appointment: Appointment) {
-        withContext(Dispatchers.IO) {
-            appointmentDao.updateAppointment(appointment)
-        }
-    }
-
-    // HU 2.0 c6: lee la lista de citas de Firestore una vez, con callbacks
-    suspend fun getListAppointmentFirestore(
-        onResult: (List<Appointment>) -> Unit,
-        onError: (Exception) -> Unit
-    ) {
-        withContext(Dispatchers.IO) {
-            firestore.collection("appointments").get()
-                .addOnSuccessListener { snapshot ->
-                    onResult(snapshot.toObjects(Appointment::class.java))
-                }
-                .addOnFailureListener { error ->
-                    onError(error)
-                }
-        }
+        appointments.document(appointment.documentId).update(
+            mapOf(
+                "petName" to appointment.petName,
+                "breed" to appointment.breed,
+                "ownerName" to appointment.ownerName,
+                "phone" to appointment.phone,
+                "imageUrl" to appointment.imageUrl
+            )
+        ).await()
     }
 }

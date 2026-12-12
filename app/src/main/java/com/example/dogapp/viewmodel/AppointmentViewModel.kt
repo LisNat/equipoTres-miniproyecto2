@@ -7,112 +7,118 @@ import androidx.lifecycle.viewModelScope
 import com.example.dogapp.model.Appointment
 import com.example.dogapp.repository.AppointmentRepository
 import com.example.dogapp.repository.DogRepository
-import kotlinx.coroutines.CancellationException
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
 class AppointmentViewModel @Inject constructor(
-    private val appointmentRepository: AppointmentRepository
+    private val appointmentRepository: AppointmentRepository,
+    private val dogRepository: DogRepository
 ) : ViewModel() {
-    private val dogRepository = DogRepository()
-
     private val _progresState = MutableLiveData(false)
     val progresState: LiveData<Boolean> = _progresState
 
-    val listAppointment: LiveData<List<Appointment>> = appointmentRepository.getListAppointment()
-
-    // Lista de citas leída desde Firestore (HU 2.0 c6)
     private val _listFirestore = MutableLiveData<List<Appointment>>()
     val listFirestore: LiveData<List<Appointment>> = _listFirestore
+
+    private val _saveResult = MutableLiveData<Result<Boolean>?>()
+    val saveResult: LiveData<Result<Boolean>?> = _saveResult
 
     fun getListAppointmentFirestore() {
         viewModelScope.launch {
             _progresState.value = true
             try {
-                appointmentRepository.getListAppointmentFirestore(
-                    onResult = { lista ->
-                        _listFirestore.value = lista
-                        _progresState.value = false
-                    },
-                    onError = { error ->
-                        error.printStackTrace()
-                        _progresState.value = false
-                    }
-                )
+                _listFirestore.value = appointmentRepository.getListAppointmentFirestore()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _progresState.value = false
-            }
-        }
-    }
-
-    fun saveAppointment(appointment: Appointment, onSaved: (Result<Boolean>) -> Unit) {
-        viewModelScope.launch {
-            _progresState.value = true
-            val result = try {
-                val imageUrl = try {
-                    dogRepository.getBreedImage(appointment.breed.lowercase(Locale.ROOT))
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    null
-                }
-
-                appointmentRepository.saveAppointment(appointment.copy(imageUrl = imageUrl))
-                Result.success(imageUrl != null)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Result.failure(e)
+                e.printStackTrace()
             } finally {
                 _progresState.value = false
             }
-            onSaved(result)
         }
     }
 
-    // Eliminar cita con callback para navegar después de completar el borrado
-    fun deleteAppointment(appointment: Appointment, onDeleted: () -> Unit) {
+    fun saveAppointment(appointment: Appointment) {
+        if (_progresState.value == true || _saveResult.value != null) return
+
         viewModelScope.launch {
             _progresState.value = true
             try {
-                appointmentRepository.deleteAppointment(appointment)
-                onDeleted()
+                val imageUrl = getBreedImage(appointment.breed)
+                appointmentRepository.saveAppointment(appointment.copy(imageUrl = imageUrl))
+                _saveResult.value = Result.success(imageUrl != null)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _saveResult.value = Result.failure(e)
             } finally {
                 _progresState.value = false
             }
         }
     }
 
-    // Actualiza la cita en Room (HU-05 c8). Si la raza cambió se pide una imagen
-    // aleatoria de la nueva raza a la API Dog CEO; si falla se conserva la anterior.
+    fun clearSaveResult() {
+        _saveResult.value = null
+    }
+
+    fun deleteAppointment(appointment: Appointment, onDeleted: (Boolean) -> Unit) {
+        if (_progresState.value == true) return
+
+        viewModelScope.launch {
+            _progresState.value = true
+            val deleted = try {
+                appointmentRepository.deleteAppointment(appointment)
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                false
+            } finally {
+                _progresState.value = false
+            }
+            onDeleted(deleted)
+        }
+    }
+
     fun updateAppointment(
         appointment: Appointment,
         previousBreed: String,
         onUpdated: (Boolean) -> Unit
     ) {
+        if (_progresState.value == true) return
+
         viewModelScope.launch {
             _progresState.value = true
-            try {
-                var imageUrl = appointment.imageUrl
-                if (!appointment.breed.equals(previousBreed, ignoreCase = true)) {
-                    try {
-                        imageUrl = dogRepository.getBreedImage(appointment.breed.lowercase(Locale.ROOT))
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
+            val updated = try {
+                val imageUrl = if (appointment.breed.equals(previousBreed, ignoreCase = true)) {
+                    appointment.imageUrl
+                } else {
+                    getBreedImage(appointment.breed)
                 }
                 appointmentRepository.updateAppointment(appointment.copy(imageUrl = imageUrl))
-                _progresState.value = false
-                onUpdated(true)
+                true
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
+                false
+            } finally {
                 _progresState.value = false
-                onUpdated(false)
             }
+            onUpdated(updated)
+        }
+    }
+
+    private suspend fun getBreedImage(breed: String): String? {
+        return try {
+            dogRepository.getBreedImage(breed.lowercase(Locale.ROOT))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
         }
     }
 }

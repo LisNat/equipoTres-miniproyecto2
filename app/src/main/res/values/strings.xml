@@ -14,12 +14,16 @@
     <string name="phone">Teléfono</string>
     <string name="select_appointment">Seleccionar síntomas</string>
     <string name="select_symptom_validation">Selecciona un síntoma</string>
+    <string name="select_valid_breed">Selecciona una raza de la lista</string>
     <string name="save_appointment">Guardar Cita</string>
     <string name="edit_appointment">Editar Cita</string>
     <string name="appointment_updated">Cita actualizada correctamente</string>
     <string name="appointment_update_error">Error al actualizar la cita</string>
     <string name="appointment_saved_without_image">Cita guardada, pero no se pudo cargar la imagen de la raza.</string>
     <string name="appointment_save_error">No se pudo guardar la cita. Intenta de nuevo.</string>
+    <string name="appointment_save_denied">Firestore rechazó el guardado por falta de permisos.</string>
+    <string name="appointment_save_unavailable">No hay conexión con Firestore. Intenta de nuevo.</string>
+    <string name="appointment_delete_error">No se pudo eliminar la cita. Intenta de nuevo.</string>
     <string name="add_appointment">Agregar cita</string>
     <string name="delete_appointment">Eliminar cita</string>
     <string name="edit_appointment_action">Editar cita</string>

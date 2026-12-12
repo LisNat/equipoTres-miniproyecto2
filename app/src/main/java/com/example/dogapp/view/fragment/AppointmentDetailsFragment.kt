@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -56,8 +57,7 @@ class AppointmentDetailsFragment : Fragment() {
         // Título de la toolbar con el nombre de la mascota (HU-04 c1)
         binding.tvTituloToolbar.text = appointment.petName
 
-        // Turno (ID autogenerado) en la parte superior derecha (HU-04 c3)
-        binding.tvTurno.text = "#${appointment.id}"
+        binding.tvTurno.text = "#${appointment.turn}"
 
         // Raza en negro bold (HU-04 c3)
         binding.tvRaza.text = appointment.breed
@@ -84,8 +84,16 @@ class AppointmentDetailsFragment : Fragment() {
 
         // FAB Eliminar: borra la cita y navega al Home (HU-04 c4)
         binding.fbDelete.setOnClickListener {
-            appointmentViewModel.deleteAppointment(receivedAppointment) {
-                findNavController().popBackStack()
+            appointmentViewModel.deleteAppointment(receivedAppointment) { deleted ->
+                if (!isAdded || view == null ||
+                    findNavController().currentDestination?.id != R.id.appointmentDetailsFragment
+                ) return@deleteAppointment
+
+                if (deleted) {
+                    findNavController().popBackStack()
+                } else {
+                    Toast.makeText(requireContext(), R.string.appointment_delete_error, Toast.LENGTH_LONG).show()
+                }
             }
         }
 
