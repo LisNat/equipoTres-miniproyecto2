@@ -21,4 +21,9 @@ data class Appointment(
     // Room no crea una columna nueva, así no hace falta migrar la base de datos.
     @Ignore
     var turn: Long = 0
+
+    // Uid del usuario que creó la cita (HU 2.0: "citas que tengo creadas").
+    // Va con @Ignore por la misma razón que turn: Room no crea columna nueva.
+    @Ignore
+    var userId: String = ""
 }
