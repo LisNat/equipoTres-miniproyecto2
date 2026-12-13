@@ -65,7 +65,7 @@ class EditAppointmentFragment : Fragment() {
             findNavController().popBackStack()
         }
 
-        // Botón Editar Cita actualiza en Room y navega al Home (HU-05 c8)
+        // Botón Editar Cita actualiza en Firestore y navega al Home (HU-05 c8)
         binding.btnEditAppointment.setOnClickListener {
             updateAppointment()
         }
@@ -85,7 +85,8 @@ class EditAppointmentFragment : Fragment() {
                 val isListFull = listEditText.all {
                     it.text.toString().isNotBlank()
                 }
-                binding.btnEditAppointment.isEnabled = isListFull
+                binding.btnEditAppointment.isEnabled =
+                    isListFull && appointmentViewModel.progresState.value != true
             }
         }
     }
@@ -104,7 +105,9 @@ class EditAppointmentFragment : Fragment() {
 
         binding.btnEditAppointment.isEnabled = false
         appointmentViewModel.updateAppointment(appointment, receivedAppointment.breed) { isUpdated ->
-            if (!isAdded) return@updateAppointment
+            if (!isAdded || view == null ||
+                findNavController().currentDestination?.id != R.id.editAppointmentFragment
+            ) return@updateAppointment
             if (isUpdated) {
                 Toast.makeText(context, R.string.appointment_updated, Toast.LENGTH_SHORT).show()
                 findNavController().navigate(R.id.action_editAppointmentFragment_to_homeAppointmentFragment)

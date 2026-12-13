@@ -47,10 +47,6 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 
-    // Room (base de datos local)
-    implementation(libs.room.runtime)
-    ksp(libs.room.compiler)
-
     // Retrofit (API REST)
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.converter.gson)
@@ -63,7 +59,6 @@ dependencies {
 
     // Navigation
     implementation(libs.navigation.fragment)
-    implementation(libs.navigation.ui)
 
     // Lottie y Coil
     implementation(libs.lottie)
@@ -73,6 +68,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     // Hilt (inyección de dependencias)
     implementation(libs.hilt.android)

@@ -1,53 +1,55 @@
 package com.example.dogapp.view.fragment
 
-import androidx.fragment.app.viewModels
-import dagger.hilt.android.AndroidEntryPoint
-
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Toast
-import androidx.fragment.app.Fragment
 import androidx.core.widget.doAfterTextChanged
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.example.dogapp.R
 import com.example.dogapp.databinding.FragmentAddAppointmentBinding
 import com.example.dogapp.model.Appointment
 import com.example.dogapp.viewmodel.AppointmentViewModel
 import com.example.dogapp.viewmodel.DogViewModel
+import com.google.firebase.firestore.FirebaseFirestoreException
+import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 
 @AndroidEntryPoint
 class AddAppointmentFragment : Fragment() {
 
     private lateinit var binding: FragmentAddAppointmentBinding
-    private lateinit var dogViewModel: DogViewModel
+    private val dogViewModel: DogViewModel by viewModels()
     private val appointmentViewModel: AppointmentViewModel by viewModels()
-    private var isSavingAppointment = false
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
-        binding = FragmentAddAppointmentBinding.inflate(inflater)
-        binding.lifecycleOwner = this
+    ): View {
+        binding = FragmentAddAppointmentBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        dogViewModel = ViewModelProvider(this)[DogViewModel::class.java]
+        binding.lifecycleOwner = viewLifecycleOwner
+        controladores()
+        observadorViewModel()
+    }
 
+    private fun controladores() {
         binding.btnBack.setOnClickListener {
             findNavController().navigateUp()
         }
 
-        binding.spinnerSymptoms.setSelection(0)
-        setupBreedSuggestions()
-        setupSaveButtonState()
+        val fields = listOf(binding.etPetName, binding.autoCompleteBreed, binding.etOwner, binding.etPhone)
+        fields.forEach { field -> field.doAfterTextChanged { updateSaveButtonState() } }
+        binding.autoCompleteBreed.doAfterTextChanged { binding.layoutBreed.error = null }
+
         binding.btnSaveAppointment.setOnClickListener {
             if (binding.spinnerSymptoms.selectedItemPosition == 0) {
                 Toast.makeText(
@@ -55,6 +57,13 @@ class AddAppointmentFragment : Fragment() {
                     R.string.select_symptom_validation,
                     Toast.LENGTH_SHORT
                 ).show()
+                return@setOnClickListener
+            }
+
+            val breed = binding.autoCompleteBreed.text.toString().trim()
+            val knownBreeds = dogViewModel.listBreed.value.orEmpty()
+            if (knownBreeds.isNotEmpty() && knownBreeds.none { it.equals(breed, ignoreCase = true) }) {
+                binding.layoutBreed.error = getString(R.string.select_valid_breed)
                 return@setOnClickListener
             }
 
@@ -70,16 +79,17 @@ class AddAppointmentFragment : Fragment() {
             phone = binding.etPhone.text.toString().trim(),
             symptom = binding.spinnerSymptoms.selectedItem.toString()
         )
-        isSavingAppointment = true
-        updateSaveButtonState()
+        appointmentViewModel.saveAppointment(appointment)
+    }
 
-        appointmentViewModel.saveAppointment(appointment) { result ->
-            if (!isAdded ||
-                findNavController().currentDestination?.id != R.id.addAppointmentFragment
-            ) {
-                return@saveAppointment
-            }
-
+    private fun observadorViewModel() {
+        setupBreedSuggestions()
+        appointmentViewModel.progresState.observe(viewLifecycleOwner) {
+            updateSaveButtonState()
+        }
+        appointmentViewModel.saveResult.observe(viewLifecycleOwner) { result ->
+            if (result == null) return@observe
+            appointmentViewModel.clearSaveResult()
             result.onSuccess { imageLoaded ->
                 if (!imageLoaded) {
                     Toast.makeText(
@@ -89,12 +99,17 @@ class AddAppointmentFragment : Fragment() {
                     ).show()
                 }
                 findNavController().popBackStack(R.id.homeAppointmentFragment, false)
-            }.onFailure {
-                isSavingAppointment = false
-                updateSaveButtonState()
+            }.onFailure { error ->
+                val message = when ((error as? FirebaseFirestoreException)?.code) {
+                    FirebaseFirestoreException.Code.PERMISSION_DENIED,
+                    FirebaseFirestoreException.Code.UNAUTHENTICATED -> R.string.appointment_save_denied
+                    FirebaseFirestoreException.Code.UNAVAILABLE,
+                    FirebaseFirestoreException.Code.DEADLINE_EXCEEDED -> R.string.appointment_save_unavailable
+                    else -> R.string.appointment_save_error
+                }
                 Toast.makeText(
                     requireContext(),
-                    R.string.appointment_save_error,
+                    message,
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -129,17 +144,9 @@ class AddAppointmentFragment : Fragment() {
         }
     }
 
-    private fun setupSaveButtonState() {
-        binding.etPetName.doAfterTextChanged { updateSaveButtonState() }
-        binding.autoCompleteBreed.doAfterTextChanged { updateSaveButtonState() }
-        binding.etOwner.doAfterTextChanged { updateSaveButtonState() }
-        binding.etPhone.doAfterTextChanged { updateSaveButtonState() }
-        updateSaveButtonState()
-    }
-
     private fun updateSaveButtonState() {
         binding.btnSaveAppointment.isEnabled =
-            !isSavingAppointment &&
+            appointmentViewModel.progresState.value != true &&
             !binding.etPetName.text.isNullOrBlank() &&
             !binding.autoCompleteBreed.text.isNullOrBlank() &&
             !binding.etOwner.text.isNullOrBlank() &&
