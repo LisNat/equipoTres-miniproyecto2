@@ -11,5 +11,6 @@ data class Appointment(
     val symptom: String = "",
     val imageUrl: String? = null,
     val turn: Long = 0,
-    @get:Exclude val documentId: String = ""
+    @get:Exclude val documentId: String = "",
+    val userId: String = ""
 ) : Serializable

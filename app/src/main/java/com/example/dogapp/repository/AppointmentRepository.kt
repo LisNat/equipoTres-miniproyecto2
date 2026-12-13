@@ -1,21 +1,28 @@
 package com.example.dogapp.repository
 
 import com.example.dogapp.model.Appointment
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Source
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
-class AppointmentRepository @Inject constructor(private val firestore: FirebaseFirestore) {
+class AppointmentRepository @Inject constructor(
+    private val firestore: FirebaseFirestore,
+    private val firebaseAuth: FirebaseAuth
+) {
     private val appointments = firestore.collection("appointments")
     private val turnCounter = appointments.document("_turnCounter")
 
     suspend fun saveAppointment(appointment: Appointment) {
+        val uid = checkNotNull(firebaseAuth.currentUser?.uid) { "Inicia sesión para guardar una cita" }
         val document = appointments.document()
         val lastExistingTurn = if (turnCounter.get(Source.SERVER).await().exists()) {
             0L
         } else {
-            getListAppointmentFirestore(Source.SERVER).maxOfOrNull { it.turn } ?: 0L
+            appointments.get(Source.SERVER).await().documents.maxOfOrNull { document ->
+                document.getLong("turn")?.takeIf { it > 0 } ?: document.getLong("id") ?: document.id.toLongOrNull() ?: 0L
+            } ?: 0L
         }
 
         // La cita y su turno se confirman juntos, incluso con varios administradores.
@@ -24,13 +31,14 @@ class AppointmentRepository @Inject constructor(private val firestore: FirebaseF
             val turn = maxOf(lastAssignedTurn, lastExistingTurn) + 1
 
             transaction.set(turnCounter, mapOf("lastTurn" to turn))
-            transaction.set(document, appointment.copy(turn = turn))
+            transaction.set(document, appointment.copy(turn = turn, userId = uid))
             Unit
         }.await()
     }
 
     suspend fun getListAppointmentFirestore(source: Source = Source.DEFAULT): List<Appointment> {
-        return appointments.get(source).await().documents.mapNotNull { document ->
+        val uid = firebaseAuth.currentUser?.uid ?: return emptyList()
+        return appointments.whereEqualTo("userId", uid).get(source).await().documents.mapNotNull { document ->
             if (document.id == turnCounter.id) return@mapNotNull null
 
             document.toObject(Appointment::class.java)?.let { appointment ->
