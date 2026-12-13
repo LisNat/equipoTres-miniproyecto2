@@ -104,12 +104,22 @@ class EditAppointmentFragment : Fragment() {
         )
 
         binding.btnEditAppointment.isEnabled = false
-        appointmentViewModel.updateAppointment(appointment, receivedAppointment.breed) { isUpdated ->
+        var imageUnavailable = false
+        appointmentViewModel.updateAppointment(
+            appointment,
+            receivedAppointment.breed,
+            onImageUnavailable = { imageUnavailable = it }
+        ) { isUpdated ->
             if (!isAdded || view == null ||
                 findNavController().currentDestination?.id != R.id.editAppointmentFragment
             ) return@updateAppointment
             if (isUpdated) {
-                Toast.makeText(context, R.string.appointment_updated, Toast.LENGTH_SHORT).show()
+                val message = if (imageUnavailable) {
+                    R.string.appointment_updated_without_image
+                } else {
+                    R.string.appointment_updated
+                }
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                 findNavController().navigate(R.id.action_editAppointmentFragment_to_homeAppointmentFragment)
             } else {
                 Toast.makeText(context, R.string.appointment_update_error, Toast.LENGTH_LONG).show()

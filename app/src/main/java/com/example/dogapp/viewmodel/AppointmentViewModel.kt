@@ -87,18 +87,18 @@ class AppointmentViewModel @Inject constructor(
     fun updateAppointment(
         appointment: Appointment,
         previousBreed: String,
+        onImageUnavailable: (Boolean) -> Unit = {},
         onUpdated: (Boolean) -> Unit
     ) {
         if (_progresState.value == true) return
 
         viewModelScope.launch {
             _progresState.value = true
+            var imageUnavailable = false
             val updated = try {
-                val imageUrl = if (appointment.breed.equals(previousBreed, ignoreCase = true)) {
-                    appointment.imageUrl
-                } else {
-                    getBreedImage(appointment.breed)
-                }
+                val breedChanged = !appointment.breed.equals(previousBreed, ignoreCase = true)
+                val imageUrl = if (breedChanged) getBreedImage(appointment.breed) else appointment.imageUrl
+                imageUnavailable = breedChanged && imageUrl.isNullOrBlank()
                 appointmentRepository.updateAppointment(appointment.copy(imageUrl = imageUrl))
                 true
             } catch (e: CancellationException) {
@@ -108,6 +108,7 @@ class AppointmentViewModel @Inject constructor(
             } finally {
                 _progresState.value = false
             }
+            if (updated) onImageUnavailable(imageUnavailable)
             onUpdated(updated)
         }
     }

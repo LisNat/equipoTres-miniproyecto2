@@ -18,6 +18,7 @@
     <string name="save_appointment">Guardar Cita</string>
     <string name="edit_appointment">Editar Cita</string>
     <string name="appointment_updated">Cita actualizada correctamente</string>
+    <string name="appointment_updated_without_image">Cita actualizada, pero no se pudo cargar la imagen de la nueva raza.</string>
     <string name="appointment_update_error">Error al actualizar la cita</string>
     <string name="appointment_saved_without_image">Cita guardada, pero no se pudo cargar la imagen de la raza.</string>
     <string name="appointment_save_error">No se pudo guardar la cita. Intenta de nuevo.</string>
