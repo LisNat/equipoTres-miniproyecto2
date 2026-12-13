@@ -21,6 +21,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.mockito.kotlin.doSuspendableAnswer
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
@@ -110,6 +111,51 @@ class AppointmentViewModelTest {
     }
 
     @Test
+    fun `editar sin cambiar la raza conserva la imagen existente`() = runTest {
+        val image = "https://images.dog.ceo/breeds/akita/dog.jpg"
+        val appointment = Appointment(breed = "Akita", imageUrl = image)
+        var updated = false
+
+        viewModel.updateAppointment(appointment, "Akita") { updated = it }
+
+        verify(dogs, never()).getBreedImage("akita")
+        verify(appointments).updateAppointment(appointment)
+        assertTrue(updated)
+    }
+
+    @Test
+    fun `editar sin imagen de la nueva raza actualiza y notifica`() = runTest {
+        val appointment = Appointment(breed = "Akita", imageUrl = "imagen-anterior")
+        whenever(dogs.getBreedImage("akita")).thenThrow(IllegalStateException("API no disponible"))
+        var imageUnavailable = false
+        var updated = false
+
+        viewModel.updateAppointment(
+            appointment,
+            "Pug",
+            onImageUnavailable = { imageUnavailable = it }
+        ) { updated = it }
+
+        verify(dogs).getBreedImage("akita")
+        verify(appointments).updateAppointment(appointment.copy(imageUrl = null))
+        assertTrue(imageUnavailable)
+        assertTrue(updated)
+    }
+
+    @Test
+    fun `editar informa fallo cuando Firestore no actualiza la cita`() = runTest {
+        val appointment = Appointment(breed = "Akita", imageUrl = "imagen-actual")
+        whenever(appointments.updateAppointment(appointment)).thenThrow(
+            IllegalStateException("Firestore no disponible")
+        )
+        var updated = true
+
+        viewModel.updateAppointment(appointment, "Akita") { updated = it }
+
+        assertFalse(updated)
+    }
+
+    @Test
     fun `eliminar informa el fallo sin confirmar el borrado`() = runTest {
         val appointment = Appointment(documentId = "cita-4")
         whenever(appointments.deleteAppointment(appointment))
@@ -120,5 +166,16 @@ class AppointmentViewModelTest {
 
         assertFalse(deleted)
         assertEquals(false, viewModel.progresState.value)
+    }
+
+    @Test
+    fun `eliminar correctamente confirma el borrado`() = runTest {
+        val appointment = Appointment(documentId = "cita-4")
+        var deleted = false
+
+        viewModel.deleteAppointment(appointment) { deleted = it }
+
+        verify(appointments).deleteAppointment(appointment)
+        assertTrue(deleted)
     }
 }
