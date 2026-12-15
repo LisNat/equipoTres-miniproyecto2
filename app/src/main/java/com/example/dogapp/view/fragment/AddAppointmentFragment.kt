@@ -15,7 +15,6 @@ import com.example.dogapp.databinding.FragmentAddAppointmentBinding
 import com.example.dogapp.model.Appointment
 import com.example.dogapp.viewmodel.AppointmentViewModel
 import com.example.dogapp.viewmodel.DogViewModel
-import com.google.firebase.firestore.FirebaseFirestoreException
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 
@@ -100,16 +99,9 @@ class AddAppointmentFragment : Fragment() {
                 }
                 findNavController().popBackStack(R.id.homeAppointmentFragment, false)
             }.onFailure { error ->
-                val message = when ((error as? FirebaseFirestoreException)?.code) {
-                    FirebaseFirestoreException.Code.PERMISSION_DENIED,
-                    FirebaseFirestoreException.Code.UNAUTHENTICATED -> R.string.appointment_save_denied
-                    FirebaseFirestoreException.Code.UNAVAILABLE,
-                    FirebaseFirestoreException.Code.DEADLINE_EXCEEDED -> R.string.appointment_save_unavailable
-                    else -> R.string.appointment_save_error
-                }
                 Toast.makeText(
                     requireContext(),
-                    message,
+                    error.message ?: getString(R.string.appointment_save_error),
                     Toast.LENGTH_LONG
                 ).show()
             }
