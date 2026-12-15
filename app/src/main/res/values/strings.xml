@@ -28,10 +28,7 @@
     <string name="add_appointment">Agregar cita</string>
     <string name="delete_appointment">Eliminar cita</string>
     <string name="edit_appointment_action">Editar cita</string>
-    <string name="owner_label">Propietario:</string>
-    <string name="phone_label">Teléfono:</string>
     <string name="pet_image">Imagen de la mascota</string>
-    <string name="appointment_deleted">Cita eliminada</string>
     <string-array name="list_symptoms">
         <item>Síntomas</item>
         <item>Solo duerme</item>
