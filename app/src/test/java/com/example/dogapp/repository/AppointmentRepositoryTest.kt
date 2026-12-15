@@ -2,10 +2,13 @@ package com.example.dogapp.repository
 
 import com.example.dogapp.model.Appointment
 import com.google.android.gms.tasks.Tasks
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.Transaction
@@ -21,14 +24,20 @@ import org.mockito.kotlin.whenever
 class AppointmentRepositoryTest {
 
     private val firestore = mock<FirebaseFirestore>()
+    private val firebaseAuth = mock<FirebaseAuth>()
+    private val firebaseUser = mock<FirebaseUser>()
     private val appointments = mock<CollectionReference>()
+    private val query = mock<Query>()
     private val counter = mock<DocumentReference>()
 
     private fun repository(): AppointmentRepository {
         whenever(firestore.collection("appointments")).thenReturn(appointments)
+        whenever(firebaseAuth.currentUser).thenReturn(firebaseUser)
+        whenever(firebaseUser.uid).thenReturn("user-1")
         whenever(appointments.document("_turnCounter")).thenReturn(counter)
+        whenever(appointments.whereEqualTo("userId", "user-1")).thenReturn(query)
         whenever(counter.id).thenReturn("_turnCounter")
-        return AppointmentRepository(firestore)
+        return AppointmentRepository(firestore, firebaseAuth)
     }
 
     @Test
@@ -37,8 +46,8 @@ class AppointmentRepositoryTest {
         val snapshot = mock<QuerySnapshot>()
         val document = mock<DocumentSnapshot>()
         val counterDocument = mock<DocumentSnapshot>()
-        val appointment = Appointment(petName = "Luna")
-        whenever(appointments.get(Source.DEFAULT)).thenReturn(Tasks.forResult(snapshot))
+        val appointment = Appointment(petName = "Luna", userId = "user-1")
+        whenever(query.get(Source.DEFAULT)).thenReturn(Tasks.forResult(snapshot))
         whenever(snapshot.documents).thenReturn(listOf(counterDocument, document))
         whenever(counterDocument.id).thenReturn("_turnCounter")
         whenever(document.toObject(Appointment::class.java)).thenReturn(appointment)
@@ -66,7 +75,7 @@ class AppointmentRepositoryTest {
         whenever(appointments.get(Source.SERVER)).thenReturn(Tasks.forResult(snapshot))
         whenever(snapshot.documents).thenReturn(listOf(existingAppointment))
         whenever(existingAppointment.id).thenReturn("cita-4")
-        whenever(existingAppointment.toObject(Appointment::class.java)).thenReturn(Appointment(turn = 4))
+        whenever(existingAppointment.getLong("turn")).thenReturn(4L)
         whenever(transaction.get(counter)).thenReturn(counterSnapshot)
         whenever(firestore.runTransaction(any<Transaction.Function<Unit>>())).thenAnswer {
             val operation = it.getArgument<Transaction.Function<Unit>>(0)
@@ -76,6 +85,6 @@ class AppointmentRepositoryTest {
         repo.saveAppointment(appointment)
 
         verify(transaction).set(counter, mapOf("lastTurn" to 5L))
-        verify(transaction).set(document, appointment.copy(turn = 5))
+        verify(transaction).set(document, appointment.copy(turn = 5, userId = "user-1"))
     }
 }

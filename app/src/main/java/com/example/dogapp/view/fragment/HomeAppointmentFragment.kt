@@ -47,6 +47,11 @@ class HomeAppointmentFragment : Fragment() {
         observadorViewModel()
     }
 
+    override fun onResume() {
+        super.onResume()
+        appointmentViewModel.getListAppointmentFirestore()
+    }
+
     // Configura los listeners de los controles (HU-02 c4)
     private fun controladores() {
         // FAB para agregar una nueva cita (HU-02 c4)
@@ -63,9 +68,6 @@ class HomeAppointmentFragment : Fragment() {
             binding.rvCitas.layoutManager = LinearLayoutManager(context)
             binding.rvCitas.adapter = AppointmentAdapter(mutableList, findNavController())
         }
-        // Pide la lista a Firestore cada vez que Home se muestra
-        appointmentViewModel.getListAppointmentFirestore()
-
         // Observar el estado del progreso
         appointmentViewModel.progresState.observe(viewLifecycleOwner) { isLoading ->
             binding.progress.visibility = if (isLoading) View.VISIBLE else View.GONE
